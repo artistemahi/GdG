@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Lost & Found — Ultra Premium</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lottie -->
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Three.js for particles -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* Cursor trail */
+    .trail {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+      pointer-events: none;
+      mix-blend-mode: difference;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    /* Intro Fade */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeUp 1.2s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Glass card */
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* 3D Parallax */
+    .parallax:hover {
+      transform: perspective(700px) rotateX(6deg) rotateY(6deg) scale(1.05);
+      transition: 0.4s ease;
+    }
+
+    /* Neon Border Animated */
+    .neon-border {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .neon-border::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 90deg,
+          #4f46e5,
+          #06b6d4,
+          #22d3ee,
+          #6366f1,
+          #4f46e5);
+      animation: neon-spin 4s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes neon-spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .neon-border>div {
+      position: relative;
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 1rem;
+    }
+  </style>
+</head>
+
+<body class="bg-black text-white overflow-x-hidden">
+
+  <!-- PARTICLES BACKGROUND -->
+  <canvas id="bgCanvas" class="absolute inset-0 z-0"></canvas>
+
+  <!-- Cursor Trail Elements -->
+  <div id="trail"></div>
+
+  <!-- NAVBAR -->
+  <nav class="fixed top-0 w-full z-50 backdrop-blur-xl bg-white/10 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-extrabold text-blue-300">Smart Lost & Found</h1>
+      <a href="#options" class="text-gray-300 hover:text-white transition text-lg">Start</a>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="pt-48 pb-10 text-center px-6 relative z-10">
+    <h2 class="text-6xl md:text-7xl font-extrabold fade-up">
+      Find. Match. Return.
+      <br />
+      <span class="text-cyan-400">Instantly.</span>
+    </h2>
+
+    <p class="text-gray-300 mt-4 text-lg max-w-2xl mx-auto fade-up" style="animation-delay: 0.3s">
+      AI-powered system that reconnects students with their lost belongings within seconds.
+    </p>
+
+    <!-- Lottie Animation -->
+    <div class="mt-10 fade-up flex justify-center" style="animation-delay: 0.5s">
+      <lottie-player src="https://assets7.lottiefiles.com/packages/lf20_q5pk6p1k.json" background="transparent"
+        speed="1" style="width: 300px; height: 300px" loop autoplay></lottie-player>
+    </div>
+  </section>
+
+  <!-- OPTIONS CARDS -->
+  <section id="options" class="max-w-6xl mx-auto mt-24 grid grid-cols-1 md:grid-cols-2 gap-10 px-8 pb-32 relative z-10">
+    <!-- FOUND -->
+    <a href="found.html"
+      class="neon-border parallax rounded-2xl fade-up"
+      style="animation-delay: 0.8s">
+      <div class="glass p-10 rounded-2xl">
+        <h3 class="text-3xl font-bold text-green-400">📦 Found Item</h3>
+        <p class="text-gray-300 mt-3 text-lg">Upload photo of item you found & notify the owner instantly.</p>
+        <button class="mt-6 bg-green-500 w-full py-3 text-xl rounded-xl hover:bg-green-600 transition">Upload</button>
+      </div>
+    </a>
+
+    <!-- LOST -->
+    <a href="lost.html"
+      class="neon-border parallax rounded-2xl fade-up"
+      style="animation-delay: 1s">
+      <div class="glass p-10 rounded-2xl">
+        <h3 class="text-3xl font-bold text-blue-400">🔍 Lost Item</h3>
+        <p class="text-gray-300 mt-3 text-lg">Upload your lost item to match with found items instantly.</p>
+        <button class="mt-6 bg-blue-500 w-full py-3 text-xl rounded-xl hover:bg-blue-600 transition">Search</button>
+      </div>
+    </a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="text-center text-gray-500 py-10 relative z-10 text-sm">
+    © 2025 Smart Lost & Found • Built for Hackathons ⚡
+  </footer>
+
+  <script>
+    /* Cursor Trail */
+    const trail = document.getElementById("trail");
+    document.addEventListener("mousemove", e => {
+      trail.style.opacity = 1;
+      trail.style.transform = `translate(${e.clientX - 5}px, ${e.clientY - 5}px)`;
+    });
+
+    /* 3D PARTICLE BACKGROUND */
+    const canvas = document.getElementById("bgCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+
+    const particles = new THREE.Points(
+      new THREE.BufferGeometry().setAttribute("position",
+        new THREE.Float32BufferAttribute(Array.from({ length: 2000 }).flatMap(
+          () => [(Math.random() * 6) - 3, (Math.random() * 6) - 3, (Math.random() * 6) - 3]
+        ), 3)),
+      new THREE.PointsMaterial({ color: 0x22d3ee, size: 0.015 })
+    );
+    scene.add(particles);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      particles.rotation.y += 0.0015;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+
+</body>
+
+</html>

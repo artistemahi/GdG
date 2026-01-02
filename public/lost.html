@@ -1,0 +1,105 @@
+<!-- lost.html (UPDATED) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Search Lost Item — Campus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .preview-img { max-width:100%; max-height:300px; border-radius:8px; object-fit:cover; }
+    .loading-spinner { width:20px; height:20px; border:3px solid rgba(255,255,255,.3); border-radius:50%; border-top-color:white; animation:spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-slate-900 min-h-screen text-white">
+  <div class="max-w-2xl mx-auto p-6 mt-10">
+    <div class="bg-slate-800 rounded-xl p-8 border border-white/10 shadow-lg">
+      <form id="lostForm">
+        <label class="block mb-3 font-semibold text-lg">📷 Upload photo of lost item</label>
+        <input id="lostImage" type="file" accept="image/*" class="hidden" required>
+        <label for="lostImage" class="block w-full p-4 border-2 border-dashed border-cyan-400 rounded-lg text-center cursor-pointer">Click to upload image</label>
+        <div id="previewBox" class="mt-4"></div>
+
+        <label class="block mt-4 mb-2 font-semibold">📧 Your Email (to receive notifications)</label>
+        <input id="ownerEmail" type="email" class="w-full p-3 bg-slate-700 border border-white/20 rounded-lg mb-4" placeholder="you@example.com" required>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-cyan-500 to-blue-500 py-3 rounded-lg text-lg font-semibold flex justify-center items-center gap-2">
+          <span id="btnText">Search Matches</span>
+          <span id="spinner" class="hidden loading-spinner"></span>
+        </button>
+      </form>
+
+      <div id="matches" class="mt-6 space-y-4"></div>
+      <a href="index.html" class="block text-center text-cyan-400 mt-6 hover:text-cyan-300 underline">⬅ Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:5050/lost/query";
+    const imageInput = document.getElementById("lostImage");
+    const previewBox = document.getElementById("previewBox");
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => previewBox.innerHTML = `<img src="${ev.target.result}" class="preview-img">`;
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("lostForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = imageInput.files[0];
+      const ownerEmail = document.getElementById("ownerEmail").value.trim();
+      if (!file) return alert("Please upload an image");
+      if (!ownerEmail) return alert("Please provide your email");
+
+      const fd = new FormData();
+      fd.append("image", file);
+      fd.append("ownerEmail", ownerEmail);
+
+      const btn = document.querySelector("button");
+      const btnText = document.getElementById("btnText");
+      const spinner = document.getElementById("spinner");
+      const matchesDiv = document.getElementById("matches");
+      btn.disabled = true; btnText.textContent = "Searching..."; spinner.classList.remove("hidden");
+
+      matchesDiv.innerHTML = `<div class="p-4 bg-slate-800 border border-white/10 rounded-lg text-center">Searching...</div>`;
+
+      try {
+        const res = await fetch(API, { method: "POST", body: fd });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const items = await res.json();
+
+        // render matches (similar to previous)
+        if (!items || items.length === 0) {
+          matchesDiv.innerHTML = `<div class="p-4 bg-slate-800 border border-white/10 rounded-lg text-center">No matches found.</div>`;
+        } else {
+          let html = "";
+          items.forEach((m, i) => {
+            html += `
+              <div class="bg-slate-800 border border-white/10 rounded-xl overflow-hidden">
+                <img src="/uploads/${m.filename}" class="w-full h-64 object-cover" />
+                <div class="p-4">
+                  <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-semibold">Found Item</h3>
+                    <span class="text-gray-400 text-sm">#${i+1}</span>
+                  </div>
+                  <div>Similarity: <b>${Math.round(m.similarity)}%</b></div>
+                  <p class="text-gray-300">${m.description || 'No description'}</p>
+                </div>
+              </div>
+            `;
+          });
+          matchesDiv.innerHTML = html;
+        }
+      } catch (err) {
+        matchesDiv.innerHTML = `<div class="p-4 bg-red-500/20 rounded-lg text-red-200">❌ ${err.message}</div>`;
+      } finally {
+        btn.disabled = false; btnText.textContent = "Search Matches"; spinner.classList.add("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

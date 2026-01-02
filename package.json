@@ -1,0 +1,25 @@
+{
+  "name": "lostfound-backend",
+  "version": "1.0.0",
+  "description": "Prototype backend for Smart Lost & Found System using Express and CLIP",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@xenova/transformers": "^2.17.2",
+    "axios": "^1.6.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "form-data": "^4.0.0",
+    "fs-extra": "^11.3.2",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^7.0.11",
+    "sharp": "^0.34.5"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
